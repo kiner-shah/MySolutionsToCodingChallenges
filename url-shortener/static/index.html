@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <style>
+            body {
+                font-family: Trebuchet MS, Tahoma, Verdana;
+            }
+            h1 {
+                text-align: center;
+                color: #8B0000;
+            } 
+            form {
+                display: flex;
+                justify-content: center;
+                gap: 1em;
+            }
+            #submit-button {
+                color: white;
+                background-color: #E1AD01;
+                border: 2px solid #E1AD01;
+            }
+            #submit-button:hover {
+                background-color: #D4A017;
+                border: 2px solid #D4A017;
+            }
+            #response-details {
+                display: flex;
+                justify-content: center;
+                align-items: center;
+                margin-top: 2%;
+            }
+            #success-response {
+                display: none;
+                gap: 1em;
+            }
+            #success-response h3 {
+                display: flex;
+                margin: 0 0 0 0;
+                align-items: center;
+            }
+            #success-response button {
+                display: flex;
+                justify-content: center;
+                align-items: center;
+                color: white;
+                background-color: green;
+                border: 2px solid green;
+            }
+            #success-response button:hover {
+                background-color: darkgreen;
+                border: 2px solid darkgreen;
+            }
+            #error-response {
+                display: none;
+                justify-content: center;
+                align-items: center;
+                gap: 1em;
+            }
+            #error-message {
+                color: darkred;
+            }
+        </style>
+
+        <script>
+            function shortenUrl(event) {
+                event.preventDefault();
+                let urlInputQs = document.querySelector("#url-input");
+                let urlInput = urlInputQs.value;
+                if (urlInput === '') {
+                    urlInputQs.validity.valid = false;
+                    return false;
+                }
+                let targetUrl = "http://localhost:6264/shorten";
+                let messageToSend = {url: urlInput};
+                let request = new XMLHttpRequest();
+                request.onreadystatechange = function() {
+                    if (this.readyState === XMLHttpRequest.DONE && this.status === 200) {
+                        let responseText = this.responseText;
+                        try {
+                            const responseJson = JSON.parse(responseText);
+                            // {"key": <key>, "short_url": <short_url>, "long_url": <long_url>}
+                            document.getElementById("success-response").style.display = "flex";
+                            document.getElementById("error-response").style.display = "none";
+                            document.getElementById("shortened-url").innerHTML = responseJson.short_url;
+                            document.getElementById("copy-button").addEventListener("click", (event) => {
+                                let shortenedUrl = document.getElementById("shortened-url").innerHTML;
+                                copyShortenedUrlToClipboard(shortenedUrl);
+                            });
+                        } catch (syntax_error) {
+                            document.getElementById("success-response").style.display = "none";
+                            document.getElementById("error-response").style.display = "flex";
+                            document.getElementById("error-message").innerHTML = "Invalid response from server";
+                        }
+                    }
+                    else {
+                        document.getElementById("success-response").style.display = "none";
+                        document.getElementById("error-response").style.display = "flex";
+                        document.getElementById("error-message").innerHTML = this.responseText;
+                    }
+                };
+                request.open("POST", targetUrl, true);
+                request.setRequestHeader("Content-Type", "application/json");
+                request.send(JSON.stringify(messageToSend));
+            }
+
+            async function copyShortenedUrlToClipboard(shortenedUrl) {
+                try {
+                    await navigator.clipboard.writeText(shortenedUrl);
+                } catch (error) {
+                    console.error(error.message);
+                }
+            }
+        </script>
+    </head>
+    <body>
+        <h1>KUrlShortener</h1>
+        <form method="post" action="" id="url-shorten-form" onsubmit="shortenUrl(event)">
+            <label for="url-input"><b>URL</b></label>
+            <input type="url" id="url-input" name="url-input" required />
+            <input type="submit" id="submit-button" value="Shorten!" />
+        </form>
+        <div id="response-details">
+            <div id="success-response">
+                <h3>Shortened Url: </h3>
+                <p id="shortened-url"></p>
+                <button type="button" id="copy-button">Copy</p>
+            </div>
+            <div id="error-response">
+                <h3>Error: </h3>
+                <p id="error-message"></p>
+            </div>
+        </div>
+    </body>
+</html>
