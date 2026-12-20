@@ -24,5 +24,5 @@ int main(int argc, char** argv)
     kurl_shortener::UrlShortenerApp app{"./urls.db", SQLITE_OPEN_CREATE | SQLITE_OPEN_READWRITE};
     app.static_file("/", "static/index.html");
     app.static_file("/index.html", "static/index.html");
-    app.port(static_cast<std::uint16_t>(port)).multithreaded().run();
+    app.port(static_cast<std::uint16_t>(port)).run();
 }
